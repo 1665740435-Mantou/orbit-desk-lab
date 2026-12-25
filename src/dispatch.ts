@@ -1,9 +1,10 @@
+import { checkReply, fieldNames } from './ticket'
 // Handing work out and taking it back: the four-part ticket, the completeness
 // check, overdue reminders and the weekly tally.
 import { close,crew,popup,s,source,stamp,sync,toast,uid,type Agent,type Draft,type Task,type Ticket } from './state'
 
 export const LATE=4*3600e3
-export const items=(t:Ticket)=>t.deliver.split(/[, , ,;; \n]+/).map(v=>v.trim()).filter(Boolean)
+export const items=(t:Ticket)=>fieldNames(t.deliver)
 
 export function ticketOf(d:Draft):Ticket{
  if(d.ticket)return d.ticket
@@ -16,14 +17,7 @@ export const ticketText=(t:Ticket)=>['[Sending notes]','Objective: '+t.goal,'Ret
 
 /** What came back, split by the item names the ticket asked for. */
 export function delivered(d:Draft){
- const wanted=items(ticketOf(d)),parts:Record<string,string>={}
- let open=''
- for(const line of (d.reply||'').split('\n')){
-  const m=line.match(/^\s*([^:: ]{1,24})[:: ]\s*(.*)$/)
-  if(m&&wanted.includes(m[1].trim())){open=m[1].trim();parts[open]=m[2]}
-  else if(open)parts[open]+='\n'+line
- }
- return wanted.map(name=>({name,text:(parts[name]||'').trim()}))
+ return checkReply(ticketOf(d).deliver,d.reply||'')
 }
 
 const all=()=>[...s.drafts,...s.past]
