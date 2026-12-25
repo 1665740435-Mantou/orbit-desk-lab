@@ -1,0 +1,110 @@
+/* One motion language for all eight looks.
+   --spring settles with a small overshoot (movement), --out is a long ease-out
+   (content arriving). Looks may override durations, never the meaning. */
+:root{
+ --spring:linear(0,.006,.025 2.8%,.101 6.1%,.539 18.9%,.721 25.3%,.849 31.5%,.937 38.1%,.968 41.8%,.991 45.7%,1.006 50.1%,1.015 55%,1.017 63.9%,1.001 89%,1);
+ --out:cubic-bezier(.32,.72,0,1);
+ --move:.46s;
+}
+
+/* Press and release */
+button{transition:background-color .2s,color .2s,box-shadow .25s,border-color .2s,opacity .2s,filter .2s,transform .5s var(--spring)}
+button:active:not(:disabled){transform:scale(.965);transition-duration:.2s,.2s,.2s,.2s,.2s,.2s,.08s}
+input:not([type=checkbox]),textarea,select{transition:background-color .2s,border-color .2s,box-shadow .3s var(--out)}
+input:not([type=checkbox]):focus,textarea:focus,select:focus{box-shadow:0 0 0 3px var(--a-faint)}
+
+/* The travelling selection pill */
+[data-glide]{position:relative;isolation:isolate}
+[data-glide]::before{content:"";position:absolute;left:0;top:0;width:var(--gw,0);height:var(--gh,0);transform:translate(var(--gx,0),var(--gy,0));
+ pointer-events:none;z-index:-1;opacity:0;border-radius:9px;background:var(--highlight);box-shadow:inset 0 0 0 1px var(--shimmer),0 4px 14px var(--a-faint)}
+[data-glide][data-gliding]::before{opacity:1}
+[data-glide][data-gliding=live]::before{transition:transform var(--move) var(--spring),width var(--move) var(--spring),height var(--move) var(--spring),opacity .2s}
+[data-glide][data-gliding] :is(.seg button,.categories button)[aria-pressed=true],
+.seg[data-gliding] button[aria-pressed=true],.categories[data-gliding] button[aria-pressed=true]{background:transparent;box-shadow:none}
+.categories[data-gliding]::before{border-radius:9px}
+.rows[data-glide]::before,.roster[data-glide]::before{border-radius:15px;border:1px solid var(--stroke);
+ background:linear-gradient(108deg,var(--highlight),color-mix(in srgb,var(--a) 4%,var(--surface)))}
+.rows[data-gliding] .row-wrap.active{background:transparent;border-color:transparent;box-shadow:none}
+.roster[data-gliding] .member[aria-pressed=true]{background:transparent;border-color:transparent;box-shadow:none}
+.row-wrap,.member,.row-divider{z-index:0}
+.inbox-tabs[data-glide]::before{height:2px;top:auto;bottom:-1px;transform:translateX(var(--gx,0));border-radius:3px;background:var(--a);box-shadow:none}
+.inbox-tabs[data-gliding] button[aria-pressed=true]::after{display:none}
+.nav-glide{transition:transform var(--move) var(--spring)}
+
+/* Content arrives in layers: header, body, action bar. All inside 240ms. */
+@keyframes rise{from{opacity:0;transform:translateY(9px)}}
+@keyframes fade{from{opacity:0}}
+.decision{animation:fade .18s ease both}
+.decision>.story-head{animation:rise .22s var(--out) both}
+.decision>.copy{animation:rise .21s var(--out) 30ms both}
+.decision>.bar{animation:fade .2s ease 40ms both}
+.rows>.row-wrap,.rows>.row-divider{animation:rise .34s var(--out) both}
+.rows>:nth-child(2){animation-delay:24ms}.rows>:nth-child(3){animation-delay:48ms}.rows>:nth-child(4){animation-delay:72ms}
+.rows>:nth-child(5){animation-delay:96ms}.rows>:nth-child(6){animation-delay:118ms}.rows>:nth-child(n+7){animation-delay:136ms}
+.board section,.profile>*,.staff-card,.draft-card,.roster>div,.roster>.member{animation:rise .36s var(--out) both}
+.board section:nth-child(2),.profile>*:nth-child(2),.staff-card:nth-child(2),.draft-card:nth-child(2),.roster>:nth-child(2){animation-delay:30ms}
+.board section:nth-child(3),.profile>*:nth-child(3),.staff-card:nth-child(3),.draft-card:nth-child(3),.roster>:nth-child(3){animation-delay:60ms}
+.board section:nth-child(4),.profile>*:nth-child(n+4),.draft-card:nth-child(n+4),.roster>:nth-child(n+4){animation-delay:90ms}
+.cmd,.tool-grid>button{animation:rise .3s var(--out) both}
+.cmd:nth-of-type(2),.tool-grid>button:nth-child(2){animation-delay:22ms}.cmd:nth-of-type(3),.tool-grid>button:nth-child(3){animation-delay:44ms}
+.cmd:nth-of-type(4),.tool-grid>button:nth-child(4){animation-delay:66ms}.cmd:nth-of-type(n+5),.tool-grid>button:nth-child(n+5){animation-delay:84ms}
+.msg{animation:msg-in .42s var(--spring) both;transform-origin:left bottom}
+.msg.mine{transform-origin:right bottom}
+@keyframes msg-in{from{opacity:0;transform:translateY(12px) scale(.96)}}
+
+/* Numbers and state changes pop once */
+.inbox-tabs button span{animation:badge-pop .5s var(--spring)}
+@keyframes badge-pop{from{transform:scale(.6);opacity:0}}
+.outcome{position:relative;animation:outcome-in .5s var(--spring) both}
+@keyframes outcome-in{from{opacity:0;transform:scale(.96) translateY(8px)}}
+.outcome>svg :is(path,polyline),.success>svg :is(path,polyline),.tick svg path{stroke-dasharray:80;animation:draw .62s var(--out) both}
+@keyframes draw{from{stroke-dashoffset:80}}
+
+/* Sheets and toasts */
+dialog[open]{animation:sheet-in .46s var(--spring)}
+@keyframes sheet-in{from{opacity:0;transform:translateY(18px) scale(.95)}}
+dialog[open]::backdrop{animation:fade .28s ease}
+.toast{animation:toast-in .5s var(--spring)}
+@keyframes toast-in{from{opacity:0;transform:translate(-50%,26px) scale(.94)}}
+@media(min-width:821px){@keyframes toast-in{from{opacity:0;transform:translate(-50%,-18px) scale(.94)}}}
+
+/* Pointer light on cards */
+/* Wheel options are already positioned; overriding that collapses the cylinder. */
+.angle:not(.wheel-item),.clip,.tile,.version,.metrics>div,.draft-card,.staff-card{position:relative}
+.angle::after,.clip::after,.tile::after,.version::after,.metrics>div::after,.draft-card::after,.staff-card::after{
+ content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;
+ background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--a) 15%,transparent),transparent 68%)}
+@media(hover:hover){
+ .angle:hover::after,.clip:hover::after,.tile:hover::after,.version:hover::after,.metrics>div:hover::after,.draft-card:hover::after,.staff-card:hover::after{opacity:1}
+ .angle:not(.wheel-item):hover,.draft-card:hover{transform:translateY(-2px)}
+}
+.hero .cover{translate:calc(var(--px,0)*-7px) calc(var(--py,0)*-5px);transition:filter .34s,transform .75s var(--out),translate .5s var(--out)}
+
+/* Page changes slide toward the direction of travel; the header stays put. */
+html[data-enter=page-next] main{animation:enter-next .36s var(--out)}
+html[data-enter=page-prev] main{animation:enter-prev .36s var(--out)}
+@keyframes enter-next{from{opacity:0;transform:translateX(34px)}}
+@keyframes enter-prev{from{opacity:0;transform:translateX(-34px)}}
+
+/* A closing sheet: only its copy moves, and it cannot be touched. */
+.leaving{position:fixed;z-index:60;overflow:hidden;pointer-events:none;border-radius:22px;background:var(--surface);color:var(--ink);box-shadow:var(--shadow);animation:sheet-out .2s var(--out) forwards}
+.leaving *{animation:none!important}
+[data-look=pixel] .leaving{border-radius:0}
+@keyframes sheet-out{to{opacity:0;transform:translateY(12px) scale(.96)}}
+
+/* Theme and day/night reveals: the old colour opens away. Each look has its own shape. */
+@property --hole{syntax:"<length>";inherits:false;initial-value:0px}
+@property --slot{syntax:"<percentage>";inherits:false;initial-value:0%}
+.veil{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:0;overflow:hidden;pointer-events:none;
+ mask-image:radial-gradient(circle at var(--vx,50%) var(--vy,50%),transparent var(--hole),#000 calc(var(--hole) + 60px));animation:open-circle .5s var(--out) forwards}
+@keyframes open-circle{from{opacity:.94}to{--hole:160vmax;opacity:.2}}
+[data-look=pixel] .veil{animation-timing-function:steps(8,end)}
+[data-look=ink] .veil{mask-image:none;animation:open-brush .56s cubic-bezier(.45,.05,.2,1) forwards}
+@keyframes open-brush{from{opacity:.94;clip-path:polygon(0 0,125% 0,125% 100%,-22% 100%)}to{opacity:.6;clip-path:polygon(125% 0,125% 0,125% 100%,103% 100%)}}
+[data-look=cinema] .veil{mask-image:linear-gradient(#000 calc(50% - var(--slot)),transparent 0 calc(50% + var(--slot)),#000 0);animation:open-slot .46s var(--out) forwards}
+[data-look=dial] .veil{mask-image:linear-gradient(90deg,#000 calc(50% - var(--slot)),transparent 0 calc(50% + var(--slot)),#000 0);animation:open-slot .46s var(--out) forwards}
+@keyframes open-slot{from{opacity:.94}to{--slot:50%;opacity:.5}}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.quiet [data-glide]::before{transition:none!important}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

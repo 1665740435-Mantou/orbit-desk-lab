@@ -1,0 +1,23 @@
+{
+ "name": "orbit-lab",
+ "version": "1.9.0",
+ "private": true,
+ "scripts": {
+  "check": "tsc --noEmit",
+  "build": "node build.mjs"
+ },
+ "dependencies": {
+  "@types/react": "^19.3.4",
+  "@types/react-dom": "^19.3.0",
+  "esbuild": "^0.28.2",
+  "fflate": "^0.8.4",
+  "lucide-react": "^1.93.0",
+  "motion": "^12.43.0",
+  "playwright-core": "^1.66.0",
+  "react": "^19.3.1",
+  "react-dom": "^19.3.1",
+  "sharp": "^0.35.6",
+  "typescript": "5.9",
+  "zod": "^4.6.7"
+ }
+}
