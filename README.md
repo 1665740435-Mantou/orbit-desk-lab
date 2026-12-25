@@ -2,7 +2,7 @@
 
 **An editorial workspace for League of Legends coverage.** I use the same replay to test several story ideas before committing to a script.
 
-**Limited license.** MIT covers only the [listed source files](LICENSING.md). Earlier code, dependencies, media and branding are outside this grant.
+**[Source license and exclusions](LICENSING.md)** — MIT covers the listed dispatch, worker, interface and test code. The legacy vendor tree, specified theme and identity components, data and media are excluded. The full browser bundle has no project-wide MIT grant.
 
 ## Check a reply without the desk
 
